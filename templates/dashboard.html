@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExtSafe // Terminal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+     EXTSAFE SECURITY ENGINE
+</header>
+
+<section class="summary">
+    <div class="chart-container">
+        <p class="chart-title">Threat Distribution</p>
+        <canvas id="riskChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <p class="chart-title">Severity Ratio</p>
+        <canvas id="severityChart"></canvas>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-item">
+            <span class="stat-label">TOTAL_ASSETS</span>
+            <span class="stat-value">{{ chrome|length }}</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label" style="color: var(--primary-red);">CRITICAL_THREATS</span>
+            <span class="stat-value" style="color: var(--primary-red);">
+                {{ chrome | selectattr("level","equalto","High") | list | length }}
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="extensions">
+    {% for e in chrome %}
+    <div class="card" style="animation-delay: {{ loop.index0 * 0.15 }}s">
+        <div class="card-info">
+            <div class="badge-row">
+                <span class="badge {{ e.level }}">{{ e.level }} Risk</span>
+            </div>
+            <h3 class="ext-name">{{ e.name }}</h3>
+            <p class="ext-meta">ID: {{ e.version }} // SYSTEM: {{ e.browser }}</p>
+            
+            <ul class="reason-list">
+                {% for r in e.reasons %}
+                <li>{{ r }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card-visuals">
+            <div class="score-container">
+                <span class="score-label">THREAT_INDEX</span>
+                <span class="risk-score">{{ e.risk }}%</span>
+            </div>
+            
+            {% if e.vt %}
+            <a href="{{ e.vt.link }}" target="_blank" class="vt-btn">ACCESS_INTEL</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<script>
+    const chartDefaults = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { 
+                position: 'bottom', 
+                labels: { color: '#ffffff', font: { family: 'monospace', size: 11 } } 
+            }
+        },
+        animation: {
+            duration: 2500,
+            easing: 'easeOutQuart'
+        }
+    };
+
+    // Distribution Chart (Pie)
+    new Chart(document.getElementById('riskChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Low', 'Medium', 'High'],
+            datasets: [{
+                data: [
+                    {{ chrome | selectattr("level","equalto","Low") | list | length }},
+                    {{ chrome | selectattr("level","equalto","Medium") | list | length }},
+                    {% set high_count = chrome | selectattr("level","equalto","High") | list | length %}
+                    {{ high_count }}
+                ],
+                backgroundColor: ['#22c55e', '#facc15', '#ff3131'],
+                borderColor: '#0a0a0a',
+                borderWidth: 2
+            }]
+        },
+        options: chartDefaults
+    });
+
+    // Severity Ratio Chart (Doughnut) - Corrected "ne" filter
+    new Chart(document.getElementById('severityChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Critical', 'Stable'],
+            datasets: [{
+                data: [
+                    {{ chrome | selectattr("level","equalto","High") | list | length }},
+                    {{ chrome | selectattr("level", "ne", "High") | list | length }}
+                ],
+                backgroundColor: ['#ff3131', 'rgba(255, 255, 255, 0.1)'],
+                borderColor: '#0a0a0a',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            cutout: '80%'
+        }
+    });
+</script>
+
+</body>
+</html>
