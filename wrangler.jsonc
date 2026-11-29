@@ -1,0 +1,5 @@
+{
+  "name": "extsafe",
+  "compatibility_date": "2026-11-29",
+  "assets": { "directory": "./apps/web/dist" }
+}

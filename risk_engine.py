@@ -3,7 +3,6 @@ import re
 import json
 
 from ml_model import ml_predict
-from virustotal import vt_scan_file
 
 # -------------------------------
 # Dangerous permission keywords
@@ -68,8 +67,6 @@ def analyze_extension(manifest, path, browser):
     # -------------------------------
     # JavaScript analysis
     # -------------------------------
-    vt_result = None  # VirusTotal result (optional)
-
     for root, _, files in os.walk(path):
         for file in files:
             if not file.endswith(".js"):
@@ -95,13 +92,6 @@ def analyze_extension(manifest, path, browser):
                     score += 8
                     reasons.append(f"Dynamic behavior detected: {meaning}")
 
-            # VirusTotal check (FIRST JS FILE ONLY)
-            if vt_result is None:
-                vt_result = vt_scan_file(file_path)
-
-        if vt_result:
-            break
-
     # -------------------------------
     # ML-inspired verdict
     # -------------------------------
@@ -126,7 +116,7 @@ def analyze_extension(manifest, path, browser):
         "risk": score,
         "level": level,
         "reasons": reasons,
-        "vt": vt_result
+        "vt": None
     }
 
 # =====================================================

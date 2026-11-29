@@ -1,0 +1,26 @@
+{
+  "name": "extsafe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": "^22.18.0 || >=24.11.0" },
+  "scripts": {
+    "dev": "npm run dev -w @extsafe/web",
+    "build": "npm run build -w @extsafe/web",
+    "build:desktop": "npm run build && node scripts/build-desktop.mjs",
+    "preview": "npm run preview -w @extsafe/web",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:desktop": "node scripts/test-desktop.mjs",
+    "check:extension": "npm run check -w @extsafe/extension",
+    "build:extensions": "npm run build -w @extsafe/extension"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
