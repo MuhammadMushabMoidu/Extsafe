@@ -1,66 +1,89 @@
 # Extsafe
 
-Extsafe reviews the permissions, site access, and JavaScript of browser extension packages selected by the user. The web app processes files in a local worker. The browser companion lists installed extensions after the user grants inventory access.
+Extsafe helps you decide whether a browser extension’s permissions make sense for what it does. It checks the extension’s files and explains which permissions or findings to look at first.
 
-## Run the web scanner
+[Open the web scanner](https://muhammadmushab.github.io/Extsafe/) · [Download the desktop tool](https://muhammadmushab.github.io/Extsafe/#tool) · [How scans work](https://muhammadmushab.github.io/Extsafe/#methodology)
 
-From the project directory, use Node.js 26 LTS and run:
+## Choose how to scan
+
+| What you have | What to do |
+| --- | --- |
+| A Firefox Add-ons link | Select **Store link**, paste the public listing, and choose **Check link**. Extsafe attempts to retrieve the package from Mozilla and scans it in your browser. If the download is unavailable, save the XPI from the listing and choose it under **Extension file**. |
+| A Chrome Web Store or Microsoft Edge Add-ons link | Select **Store link** for instructions. Use a package supplied by the developer, or use the desktop tool if the extension is already installed. |
+| An extension file | Select **Extension file** and choose a CRX3, XPI, ZIP, or `manifest.json` file. Packages can be up to 20 MiB. A manifest on its own shows declared access and gives a limited report. |
+| Extensions already installed on a computer | Use the **Desktop tool**. It looks for browser profiles and starts scanning after the local report opens. |
+| No file or link yet | Select **Try a sample** to explore an example report. |
+
+**How do I get an extension file?** on the scanner page walks you through the options. You can use the web scanner on a phone if you have a supported file or a Firefox Add-ons link. A web page needs you to select a file and cannot read the installed extensions on your computer by itself.
+
+## Scan installed extensions with the desktop tool
+
+1. Open the [Desktop tool page](https://muhammadmushab.github.io/Extsafe/#tool), choose your computer, and select **Download Extsafe**.
+2. Run the downloaded tool for your platform.
+
+   | System | How to start |
+   | --- | --- |
+   | Windows | Double-click the downloaded `.exe`. Choose **Intel or AMD** or **ARM** based on **Settings → System → About → System type**. |
+   | macOS or Linux | Choose **macOS or Linux · Choose automatically**, extract the ZIP, open Terminal inside the extracted `Extsafe` folder, and run `sh ./start.sh`. The launcher chooses the build for your system and processor. |
+
+3. Keep the tool open while the report loads in your default browser. If the browser stays closed, open the private address shown by the tool.
+4. Start with **Review first**. Open **Browsers detected** for coverage and **All** for the full extension list. Select **Export results** to save a JSON copy before choosing **Finish and close tool**.
+
+The tool looks for Chrome, Edge, Firefox, Chromium, Brave, Vivaldi, and Opera in standard locations for the signed-in OS user. It also checks supported Snap and Flatpak locations. The tool reads local files, so a retained copy of a disabled extension can appear. Safari is outside automatic desktop discovery.
+
+For a profile in a custom location, append `--chromium-profile "path to profile"` or `--firefox-profile "path to profile"` to the launch command. To find the correct folder, check **Profile Path** at `chrome://version` or **Root Directory** at `about:profiles`.
+
+Desktop downloads are unsigned previews. The Windows x64 and Linux launch flows have been tested. macOS and Windows ARM builds are available, with native launch testing still pending.
+
+## Read and save a report
+
+| Result | What it tells you |
+| --- | --- |
+| **Review first** | Start here. The report found access that can substantially affect the browser, or multiple findings worth checking together. |
+| **Check access** | Compare what the extension can access with what you use it for. For example, a dark-mode extension may need access across many websites. |
+| **Not fully checked** | Open the report to see which files were missing or skipped. Scan the full package if you only checked a manifest. |
+| **No major concerns** | The checks found no major concerns in the files Extsafe could read. |
+
+Each report explains the main concern and suggests what to check. Expand **Show evidence** for the file or permission behind a finding, or **Technical details** for scan coverage. In the web scanner, use **Save to history** to keep a report in the current browser, **Compare permissions** to review changes against an earlier report for the same extension, or **Export JSON** to keep a copy. You can remove saved reports from **History**.
+
+## Scan coverage and privacy
+
+- Extsafe reads Manifest V2 and V3 permissions, requested site access, and selected JavaScript patterns. It reads extension files as data without running them.
+- Files selected in the website are processed in a local browser worker. The desktop tool serves its reports on a private address on your computer. The Firefox link option contacts Mozilla to retrieve the public listing and package.
+- Reports describe what the scan could inspect. They cannot certify that an extension is safe or verify its publisher. Behavior that only occurs while an extension is running, including code fetched later, is outside the scan.
+
+## Run from source
+
+Use Node.js 26 as in GitHub Actions. Go 1.25 or newer is needed for desktop builds.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. Paste a Firefox Add-ons listing to fetch and scan its public package from Mozilla. Chrome and Edge links show how to get a developer-supplied package or review an extension already installed. Use **How do I get an extension file?** for step-by-step guidance, or **Try a sample** for a preview. Saved reports stay in the browser that saved them.
+Open the local URL printed by Vite. The [test and publish workflow](.github/workflows/pages.yml) lists the checks run before updates go live.
 
-## Run the desktop tool
+| Command | What it does |
+| --- | --- |
+| `npm run check` and `npm test` | Run web type checks and scanner unit tests. |
+| `npx playwright install chromium firefox webkit` and `npm run test:e2e` | Install browser test engines and run the end-to-end suite. Run `npm run build` first. |
+| `npm run build` | Build the static website in `apps/web/dist`. |
+| `npm run build:desktop` | Build the website and stage Windows, macOS, and Linux downloads in `apps/web/dist/downloads`. |
+| `npm run test:desktop` | Check the native desktop scan using the build for the current machine. Run after building the desktop downloads and installing Chromium for Playwright. On macOS, Linux, or Windows ARM, set `EXTSAFE_DESKTOP_BINARY` to the extracted executable for your system. |
+| `npm run check:extension` and `npm run build:extensions` | Check and build the optional browser companion for Chrome, Edge, and Firefox. |
 
-Open **Desktop tool** on the website. On Windows, double-click the downloaded `.exe` or run it from PowerShell in your download folder. On macOS or Linux, extract `Extsafe-macOS-Linux.zip`, open a terminal in its `Extsafe` folder, and run `sh ./start.sh`. That command picks the build for your system and processor. The tool opens the scanner in your default browser, and the scan begins when the page opens. If the browser stays closed, open the private address printed by the tool.
+Run `go test ./...` from `apps/desktop` for the Go tests. Run `npm run preview` from the repository root to open the production web build locally.
 
-The tool reads browser profiles for the signed-in OS user. It checks standard Chromium profile locations, supported Snap and Flatpak paths, and Firefox profiles registered in `profiles.ini`. It checks the latest local Chromium folder and Firefox extension packages and folders found on disk. Disabled or retained copies may appear. Expand **Browsers detected** after a scan to see the profile counts, how many extension files were queued, and where access was limited. Safari and system-wide packages can use the web scanner when you have a file. Select **Finish and close tool** to end the private local session after exporting any reports you need.
+### Optional browser companion
 
-For a custom browser profile, append `--chromium-profile "path to profile"` or `--firefox-profile "path to profile"` to the terminal command. Extsafe checks that folder in addition to the automatically detected profiles.
+Build it with `npm run build:extensions`, then load the build for your browser.
 
-The desktop results open on the group that needs attention first. Use **All** to see the full list, or **Not fully checked** to find skipped or partly checked entries. Each report explains why the access matters and suggests what to check. Expand **Show evidence** or **Technical details** for file names, permission identifiers, and scan coverage.
+| Browser | Install the local build |
+| --- | --- |
+| Chrome | Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** with `apps/extension/.output/chrome-mv3`. |
+| Edge | Open `edge://extensions`, enable **Developer mode**, and use **Load unpacked** with `apps/extension/.output/edge-mv3`. |
+| Firefox 140 or newer | Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `apps/extension/.output/firefox-mv3/manifest.json`. |
 
-Build website assets and desktop downloads with Go 1.25 or newer installed.
-
-```sh
-npm run build:desktop
-```
-
-The command creates Windows, macOS, and Linux downloads for x64 and ARM64 under `apps/web/dist/downloads`. It also creates the combined Mac/Linux ZIP with an automatic launcher. The desktop builds are unsigned development builds. Public distribution needs platform signing and smoke tests on the target operating systems.
-
-## Build the browser companion
-
-```sh
-npm run build:extensions
-```
-
-| Browser | Build folder | Local installation |
-| --- | --- | --- |
-| Chrome | `apps/extension/.output/chrome-mv3` | Open `chrome://extensions`, enable developer mode, and select **Load unpacked**. |
-| Edge | `apps/extension/.output/edge-mv3` | Open `edge://extensions`, enable developer mode, and select **Load unpacked**. |
-| Firefox 140 or newer | `apps/extension/.output/firefox-mv3` | Open `about:debugging#/runtime/this-firefox` and select **Load Temporary Add-on**. Choose the generated `manifest.json`. |
-
-Open the Extsafe popup and select **Review installed extensions** to request inventory access. The popup displays the data the browser provides for that profile. For source-level evidence, scan a matching package in the web app. Safari users can use the web scanner.
-
-## Build and verify
-
-```sh
-npm run check
-npm run check:extension
-npm test
-npm run build
-npx playwright install chromium firefox webkit
-npm run test:e2e
-npm run test:desktop
-```
-
-The deployable web files are under `apps/web/dist`. `npm run preview` serves the production build locally with its security headers. The GitHub Pages workflow builds and tests the site and desktop downloads before publishing from `main`. Set the publishing source to **GitHub Actions** under **Settings → Pages**. The `wrangler.jsonc` file also supports Cloudflare Workers Static Assets deployments.
-
-## Scan scope
-
-The current rules inspect declared Manifest V2 and V3 access and selected static JavaScript patterns. A low-priority result does not guarantee safety. Publisher signature verification, live behavior, additional store support, and AI explanations are tracked in the [rebuild plan](docs/rebuild-plan.md).
+Open the Extsafe popup and select **Review installed extensions** to grant inventory access. The popup shows what the browser reports for that profile. Use the website or desktop tool when you want to check extension files.
 
 Developed by [Muhammad Mushab Moidu](https://github.com/MuhammadMushab).
