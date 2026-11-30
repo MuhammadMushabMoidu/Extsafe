@@ -103,8 +103,29 @@ test("guides beginners and scans a Firefox listing from its official package", a
   await expect(page.getByRole("link", { name: "Download Extsafe" })).toHaveAttribute("href", "./downloads/Extsafe-macOS-Linux.zip");
   await expect(page.getByRole("heading", { name: "Run on Linux" })).toBeVisible();
   await expect(page.getByText("sh start.sh", { exact: true })).toBeVisible();
+  await expect(page.getByText(/to save Extsafe-macOS-Linux\.zip/)).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        async writeText(text: string) {
+          if (sessionStorage.getItem("test-clipboard-blocked")) throw new Error("Clipboard access denied");
+          sessionStorage.setItem("test-clipboard-text", text);
+        },
+      },
+    });
+  });
+  const copy = page.getByRole("button", { name: "Copy command" });
+  await copy.click();
+  await expect(page.getByRole("status").filter({ hasText: "Command copied." })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("test-clipboard-text"))).toBe("sh start.sh");
+  await page.evaluate(() => sessionStorage.setItem("test-clipboard-blocked", "true"));
+  await copy.click();
+  await expect(page.getByText(/Select and copy the command above/)).toBeVisible();
   await page.getByLabel("Your computer").selectOption({ label: "Linux · Intel or AMD" });
   await expect(page.getByRole("link", { name: "Download Extsafe" })).toHaveAttribute("href", "./downloads/Extsafe-Linux-x64.zip");
+  await expect(page.getByText(/to save Extsafe-Linux-x64\.zip/)).toBeVisible();
+  await expect(page.getByText(/Select and copy the command above/)).toBeHidden();
   await expect(page.getByText("sh start.sh", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Scanner", exact: true }).click();
 

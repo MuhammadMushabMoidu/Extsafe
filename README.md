@@ -25,11 +25,13 @@ Open the [Desktop tool page](https://muhammadmushabmoidu.github.io/Extsafe/#tool
 1. Choose **Linux · Recommended** or **macOS · Recommended**. The download works on x64 and ARM64. The platform-specific ZIPs use the same steps.
 2. Extract the ZIP. In the newly extracted folder, look for a file named `start.sh`.
 3. Open Terminal in that folder. On Linux, if your file manager has **Open in Terminal**, use it inside the folder. You can also open Terminal and use `cd` with the folder’s full path in quotes.
-4. Type the command below and press **Enter**.
+4. Use **Copy command** on the desktop tool page, or type the command below. In Terminal, press **Enter** to run it.
 
    ```sh
    sh start.sh
    ```
+
+`sh` runs `start.sh`, the file that starts Extsafe.
 
 In WSL, run the command in your Linux terminal. The tool checks browser profiles inside Linux. Use the Windows download for extensions installed in Windows browsers.
 

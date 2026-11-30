@@ -252,8 +252,16 @@ select {
 .launch-steps { width: 100%; margin-top: 18px; }
 .launch-steps ol { padding-left: 1.3em; color: var(--muted); }
 .launch-steps li { margin-top: 8px; overflow-wrap: anywhere; }
-.launch-steps pre { margin: 8px 0 0; }
 .launch-steps p { margin-top: 12px; color: var(--muted); font-size: .86rem; }
+.launch-command {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px;
+  background: rgb(255 255 255 / .55);
+}
+.launch-command pre { flex-grow: 1; margin: 0; color: var(--ink); white-space: pre-wrap; }
+.download-card .launch-command .button { width: auto; margin: 0; }
+.launch-steps .command-feedback { margin-top: 6px; }
+.launch-steps .command-feedback:empty { margin: 0; }
 .tool-grid { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; margin-top: 28px; }
 .method-list section { padding: 20px 23px; }
 .method-list section + section { border-top: 1px solid rgb(153 169 199 / .30); }

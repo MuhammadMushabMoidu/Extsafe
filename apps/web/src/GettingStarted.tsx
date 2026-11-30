@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BookOpen, Download, Link2, MonitorDown } from "lucide-react";
+import { BookOpen, Copy, Download, Link2, MonitorDown } from "lucide-react";
 import { isRecord } from "@extsafe/report";
 import { readPackage } from "./file-transfer";
 
@@ -16,6 +16,8 @@ const downloads = {
   "linux-arm64": { label: "Linux · ARM", file: "Extsafe-Linux-arm64.zip" },
 };
 type Target = keyof typeof downloads;
+const startCommand = "sh start.sh";
+const openReport = <>Keep the tool window open. If the report doesn’t open automatically, copy the full private report address from the tool window and paste it into your browser.</>;
 
 function defaultTarget(): Target | "" {
   const agent = navigator.userAgent;
@@ -24,6 +26,51 @@ function defaultTarget(): Target | "" {
   if (/Macintosh/.test(agent)) return "mac";
   if (/Linux/.test(agent)) return "linux";
   return "";
+}
+
+function UnixLaunchSteps({ file, linux }: { file: string; linux: boolean }) {
+  const [feedback, setFeedback] = useState("");
+
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(startCommand);
+      setFeedback("Command copied.");
+    } catch {
+      setFeedback("Couldn’t copy automatically. Select and copy the command above.");
+    }
+  }
+
+  return (
+    <section className="launch-steps">
+      <h3>{linux ? "Run on Linux" : "Run on macOS"}</h3>
+      <ol>
+        <li>Select <strong>Download Extsafe</strong> above to save <strong>{file}</strong>.</li>
+        <li>Find the ZIP in Downloads. {linux
+          ? <>Right-click it and choose <strong>Extract Here</strong> or <strong>Extract All</strong>.</>
+          : <>Double-click it to extract the files.</>} Open the folder containing the extracted <code>start.sh</code> file.</li>
+        <li>Open Terminal in that folder. {linux && <>If your file manager offers <strong>Open in Terminal</strong>, use it inside the folder.</>}
+          <details className="more-details">
+            <summary>How do I open Terminal in this folder?</summary>
+            <p>Open Terminal from your apps. Type <code>cd</code> followed by a space, then paste the folder’s full path inside double quotes and press <strong>Enter</strong>.</p>
+          </details>
+        </li>
+        <li>Select <strong>Copy command</strong>, paste the command into Terminal, and press <strong>Enter</strong>.
+          <div className="launch-command">
+            <pre><code>{startCommand}</code></pre>
+            <button type="button" className="button secondary" onClick={copyCommand}>
+              <Copy size={16} aria-hidden="true" /> Copy command
+            </button>
+          </div>
+          <p role="status" className="command-feedback">{feedback}</p>
+          <p><code>sh</code> runs <code>start.sh</code>, the file that starts Extsafe.</p>
+        </li>
+        <li>{openReport} The scan starts when the report loads.</li>
+      </ol>
+      {linux
+        ? <p>Using WSL? Run the command in your Linux terminal. Use the Windows download to scan Windows browser profiles.</p>
+        : <p>macOS may require a signed and notarized release.</p>}
+    </section>
+  );
 }
 
 export function DesktopDownload({ compact = false }: { compact?: boolean }) {
@@ -65,20 +112,11 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
       {file && available?.includes(file) && <span className="download-note">Unsigned desktop preview</span>}
       {!target && <span className="download-note">The desktop tool runs on a computer. You can scan files on your phone with the web scanner.</span>}
       {!compact && file && available?.includes(file) && (target.startsWith("windows")
-        ? <p>Double-click <strong>{file}</strong> in Downloads. To check your processor, open <strong>Settings → System → About</strong> and look for <strong>System type</strong>.</p>
-        : <section className="launch-steps">
-          <h3>{target.startsWith("linux") ? "Run on Linux" : "Run on macOS"}</h3>
-          <ol>
-            <li>Extract <strong>{file}</strong> and open the extracted folder that contains <code>start.sh</code>.</li>
-            <li>Open Terminal in that folder. {target.startsWith("linux") && <>If your file manager offers <strong>Open in Terminal</strong>, select it here.</>}</li>
-            <li>Type this command and press <strong>Enter</strong>.
-              <pre><code>sh start.sh</code></pre>
-            </li>
-          </ol>
-          {target.startsWith("linux")
-            ? <p>Using WSL? Run the command in your Linux terminal. Use the Windows download to scan Windows browser profiles.</p>
-            : <p>macOS may require a signed and notarized release.</p>}
-        </section>)}
+        ? <>
+          <p>Double-click <strong>{file}</strong> in Downloads. To check your processor, open <strong>Settings → System → About</strong> and look for <strong>System type</strong>.</p>
+          <p>{openReport}</p>
+        </>
+        : <UnixLaunchSteps key={target} file={file} linux={target.startsWith("linux")} />)}
       {file && available && !available.includes(file) && <p>Desktop downloads are unavailable for this selection. You can still use the web scanner.</p>}
       {compact && <a className="text-link" href="#tool"><BookOpen size={16} aria-hidden="true" /> How to run the tool</a>}
     </section>
@@ -93,7 +131,6 @@ export function DesktopInstructions() {
       <div className="tool-grid">
         <DesktopDownload />
         <div className="panel method-list">
-          <section><h2>Open your scan results</h2><p>Keep the tool window open. Extsafe tries to open the report in your browser and starts scanning when the page loads. If your browser stays closed, copy the full private report address from the tool and paste it into your browser.</p></section>
           <section><h2>Which browsers it can scan</h2><p>Extsafe looks for Chrome, Edge, Firefox, Chromium, Brave, Vivaldi, and Opera profiles. The results show the profiles it found. Safari extensions can be checked in the web scanner if you have their package.</p>
             <details className="more-details"><summary>Scan a profile in a custom folder</summary>
               <p>Add <code>--chromium-profile "path to profile"</code> or <code>--firefox-profile "path to profile"</code> to your terminal command. Choose the folder that contains the browser profile, such as the one shown on <code>chrome://version</code> or <code>about:profiles</code>.</p>
