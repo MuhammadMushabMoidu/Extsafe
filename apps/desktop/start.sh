@@ -24,8 +24,11 @@ case "$os/$arch" in
 esac
 
 if [ ! -f "$root/$binary" ]; then
-  printf 'Extract the entire Extsafe ZIP before running start.sh.\n' >&2
-  exit 1
+  if [ ! -f "$root/extsafe" ]; then
+    printf 'Extract the entire Extsafe ZIP before running start.sh.\n' >&2
+    exit 1
+  fi
+  binary="extsafe"
 fi
 if [ ! -x "$root/$binary" ]; then
   chmod u+x "$root/$binary"

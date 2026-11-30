@@ -15,6 +15,7 @@ const embedded = join(desktop, "web");
 const staging = await mkdtemp(join(tmpdir(), "extsafe-release-"));
 const downloadDirectories = [join(web, "public", "downloads"), join(dist, "downloads")];
 const unixBundleName = "Extsafe-macOS-Linux.zip";
+const unixLauncher = (await readFile(join(desktop, "start.sh"), "utf8")).replace(/\r\n/g, "\n");
 const targets = [
   ["windows", "amd64", "Extsafe-Windows-x64.exe"],
   ["windows", "arm64", "Extsafe-Windows-arm64.exe"],
@@ -26,6 +27,7 @@ const targets = [
 
 async function executableZip(data) {
   const writer = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
+  await writer.add("start.sh", new Uint8ArrayReader(Buffer.from(unixLauncher)), { unixMode: 0o100755 });
   await writer.add("extsafe", new Uint8ArrayReader(data), { unixMode: 0o100755 });
   return writer.close();
 }
@@ -40,8 +42,7 @@ async function publish(name, output) {
 
 async function publishUnixBundle() {
   const writer = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
-  const launcher = (await readFile(join(desktop, "start.sh"), "utf8")).replace(/\r\n/g, "\n");
-  await writer.add("Extsafe/start.sh", new Uint8ArrayReader(Buffer.from(launcher)), { unixMode: 0o100755 });
+  await writer.add("Extsafe/start.sh", new Uint8ArrayReader(Buffer.from(unixLauncher)), { unixMode: 0o100755 });
   for (const [platform, arch, name] of targets) {
     if (platform === "windows") continue;
     const system = platform === "darwin" ? "macos" : "linux";

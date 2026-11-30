@@ -39,8 +39,8 @@ jobs:
       - name: Test the Linux desktop download
         run: |
           unzip -q apps/web/dist/downloads/Extsafe-macOS-Linux.zip -d "$RUNNER_TEMP/extsafe"
-          chmod u+x "$RUNNER_TEMP/extsafe/Extsafe/extsafe-linux-x64"
-          EXTSAFE_DESKTOP_BINARY="$RUNNER_TEMP/extsafe/Extsafe/extsafe-linux-x64" npm run test:desktop
+          chmod u+x "$RUNNER_TEMP/extsafe/Extsafe/start.sh"
+          EXTSAFE_DESKTOP_BINARY="$RUNNER_TEMP/extsafe/Extsafe/start.sh" npm run test:desktop
       - run: npm run check:extension
       - run: npm run build:extensions
       - name: Upload the tested website

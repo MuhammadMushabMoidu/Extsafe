@@ -284,7 +284,7 @@ export default function App() {
       </main>
       <footer className="footer">
         <div className="shell footer-inner">
-          <a href="https://github.com/MuhammadMushab" target="_blank" rel="noopener noreferrer">Developed by Muhammad Mushab Moidu</a>
+          <a href="https://github.com/MuhammadMushabMoidu" target="_blank" rel="noopener noreferrer">Developed by Muhammad Mushab Moidu</a>
           <a href="#methodology">Privacy and scan coverage</a>
         </div>
       </footer>

@@ -2,7 +2,7 @@
 
 Extsafe helps you decide whether a browser extension’s permissions make sense for what it does. It checks the extension’s files and explains which permissions or findings to look at first.
 
-[Open the web scanner](https://muhammadmushab.github.io/Extsafe/) · [Download the desktop tool](https://muhammadmushab.github.io/Extsafe/#tool) · [How scans work](https://muhammadmushab.github.io/Extsafe/#methodology)
+[Open the web scanner](https://muhammadmushabmoidu.github.io/Extsafe/) · [Download the desktop tool](https://muhammadmushabmoidu.github.io/Extsafe/#tool) · [How scans work](https://muhammadmushabmoidu.github.io/Extsafe/#methodology)
 
 ## Choose how to scan
 
@@ -18,16 +18,30 @@ Extsafe helps you decide whether a browser extension’s permissions make sense 
 
 ## Scan installed extensions with the desktop tool
 
-1. Open the [Desktop tool page](https://muhammadmushab.github.io/Extsafe/#tool), choose your computer, and select **Download Extsafe**.
-2. Run the downloaded tool for your platform.
+Open the [Desktop tool page](https://muhammadmushabmoidu.github.io/Extsafe/#tool), choose your computer, and select **Download Extsafe**.
 
-   | System | How to start |
-   | --- | --- |
-   | Windows | Double-click the downloaded `.exe`. Choose **Intel or AMD** or **ARM** based on **Settings → System → About → System type**. |
-   | macOS or Linux | Choose **macOS or Linux · Choose automatically**, extract the ZIP, open Terminal inside the extracted `Extsafe` folder, and run `sh ./start.sh`. The launcher chooses the build for your system and processor. |
+### Linux and macOS
 
-3. Keep the tool open while the report loads in your default browser. If the browser stays closed, open the private address shown by the tool.
-4. Start with **Review first**. Open **Browsers detected** for coverage and **All** for the full extension list. Select **Export results** to save a JSON copy before choosing **Finish and close tool**.
+1. Choose **Linux · Recommended** or **macOS · Recommended**. The download works on x64 and ARM64. The platform-specific ZIPs use the same steps.
+2. Extract the ZIP. In the newly extracted folder, look for a file named `start.sh`.
+3. Open Terminal in that folder. On Linux, if your file manager has **Open in Terminal**, use it inside the folder. You can also open Terminal and use `cd` with the folder’s full path in quotes.
+4. Type the command below and press **Enter**.
+
+   ```sh
+   sh start.sh
+   ```
+
+In WSL, run the command in your Linux terminal. The tool checks browser profiles inside Linux. Use the Windows download for extensions installed in Windows browsers.
+
+### Windows
+
+Double-click the downloaded `.exe` in Downloads. Choose **Intel or AMD** or **ARM** based on **Settings → System → About → System type**.
+
+### Open the scan results
+
+Keep the tool open while the report loads. If your browser stays closed, copy the full private report address from the tool and paste it into your browser. The scan starts when the page loads.
+
+Start with **Review first**. Open **Browsers detected** for coverage and **All** for the full extension list. Select **Export results** to save a JSON copy before choosing **Finish and close tool**.
 
 The tool looks for Chrome, Edge, Firefox, Chromium, Brave, Vivaldi, and Opera in standard locations for the signed-in OS user. It also checks supported Snap and Flatpak locations. The tool reads local files, so a retained copy of a disabled extension can appear. Safari is outside automatic desktop discovery.
 
@@ -86,4 +100,4 @@ Build it with `npm run build:extensions`, then load the build for your browser.
 
 Open the Extsafe popup and select **Review installed extensions** to grant inventory access. The popup shows what the browser reports for that profile. Use the website or desktop tool when you want to check extension files.
 
-Developed by [Muhammad Mushab Moidu](https://github.com/MuhammadMushab).
+Developed by [Muhammad Mushab Moidu](https://github.com/MuhammadMushabMoidu).

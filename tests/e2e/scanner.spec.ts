@@ -12,7 +12,7 @@ test("scans the bundled sample locally, reveals evidence, exports and keeps a re
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Know what you’re installing." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Developed by Muhammad Mushab Moidu" })).toHaveAttribute("href", "https://github.com/MuhammadMushab");
+  await expect(page.getByRole("link", { name: "Developed by Muhammad Mushab Moidu" })).toHaveAttribute("href", "https://github.com/MuhammadMushabMoidu");
   await expect(page.getByRole("banner").locator("svg, img")).toHaveCount(0);
   await page.getByRole("button", { name: "Try a sample" }).click();
   await expect(page.getByRole("heading", { name: "Tab Notes" })).toBeVisible();
@@ -78,7 +78,9 @@ test("cancels a scan and returns keyboard focus to file selection", async ({ pag
 });
 
 test("guides beginners and scans a Firefox listing from its official package", async ({ page }) => {
-  await page.route("**/downloads/manifest.json", (route) => route.fulfill({ json: { files: ["Extsafe-Windows-x64.exe"] } }));
+  await page.route("**/downloads/manifest.json", (route) => route.fulfill({
+    json: { files: ["Extsafe-Windows-x64.exe", "Extsafe-macOS-Linux.zip", "Extsafe-Linux-x64.zip"] },
+  }));
   await page.goto("./");
   const link = page.getByLabel("Paste the extension’s store link");
   const chromeListing = "https://chromewebstore.google.com/detail/test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -96,7 +98,14 @@ test("guides beginners and scans a Firefox listing from its official package", a
   await expect(page.getByRole("heading", { name: "Scan installed extensions." })).toBeVisible();
   await page.getByLabel("Your computer").selectOption("windows-x64");
   await expect(page.getByRole("link", { name: "Download Extsafe" })).toHaveAttribute("href", "./downloads/Extsafe-Windows-x64.exe");
-  await expect(page.getByRole("heading", { name: "On Windows" })).toBeVisible();
+  await expect(page.getByText(/Double-click Extsafe-Windows-x64\.exe/)).toBeVisible();
+  await page.getByLabel("Your computer").selectOption({ label: "Linux · Recommended" });
+  await expect(page.getByRole("link", { name: "Download Extsafe" })).toHaveAttribute("href", "./downloads/Extsafe-macOS-Linux.zip");
+  await expect(page.getByRole("heading", { name: "Run on Linux" })).toBeVisible();
+  await expect(page.getByText("sh start.sh", { exact: true })).toBeVisible();
+  await page.getByLabel("Your computer").selectOption({ label: "Linux · Intel or AMD" });
+  await expect(page.getByRole("link", { name: "Download Extsafe" })).toHaveAttribute("href", "./downloads/Extsafe-Linux-x64.zip");
+  await expect(page.getByText("sh start.sh", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Scanner", exact: true }).click();
 
   const writer = new ZipWriter(new BlobWriter(), { useWebWorkers: false });

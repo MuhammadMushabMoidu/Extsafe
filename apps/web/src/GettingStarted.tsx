@@ -8,7 +8,8 @@ const downloadDirectory = `${import.meta.env.BASE_URL}downloads/`;
 const downloads = {
   "windows-x64": { label: "Windows · Intel or AMD", file: "Extsafe-Windows-x64.exe" },
   "windows-arm64": { label: "Windows · ARM", file: "Extsafe-Windows-arm64.exe" },
-  unix: { label: "macOS or Linux · Choose automatically", file: "Extsafe-macOS-Linux.zip" },
+  linux: { label: "Linux · Recommended", file: "Extsafe-macOS-Linux.zip" },
+  mac: { label: "macOS · Recommended", file: "Extsafe-macOS-Linux.zip" },
   "mac-arm64": { label: "macOS · Apple Silicon", file: "Extsafe-macOS-arm64.zip" },
   "mac-x64": { label: "macOS · Intel", file: "Extsafe-macOS-x64.zip" },
   "linux-x64": { label: "Linux · Intel or AMD", file: "Extsafe-Linux-x64.zip" },
@@ -20,7 +21,8 @@ function defaultTarget(): Target | "" {
   const agent = navigator.userAgent;
   if (/Android|iPhone|iPad|Mobile|CrOS/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return "";
   if (/Windows/.test(agent)) return /ARM64/.test(agent) ? "windows-arm64" : "windows-x64";
-  if (/Macintosh|Linux/.test(agent)) return "unix";
+  if (/Macintosh/.test(agent)) return "mac";
+  if (/Linux/.test(agent)) return "linux";
   return "";
 }
 
@@ -62,10 +64,21 @@ export function DesktopDownload({ compact = false }: { compact?: boolean }) {
       </a>}
       {file && available?.includes(file) && <span className="download-note">Unsigned desktop preview</span>}
       {!target && <span className="download-note">The desktop tool runs on a computer. You can scan files on your phone with the web scanner.</span>}
-      {!compact && file && available?.includes(file) && <p>{target === "unix"
-        ? <>Extract the ZIP, open Terminal in the <strong>Extsafe</strong> folder, and run <code>sh ./start.sh</code>.</>
-        : target.startsWith("windows") ? <>Open <strong>{file}</strong> from Downloads.</>
-          : <>Extract the ZIP, open Terminal in that folder, and run <code>./extsafe</code>.</>}</p>}
+      {!compact && file && available?.includes(file) && (target.startsWith("windows")
+        ? <p>Double-click <strong>{file}</strong> in Downloads. To check your processor, open <strong>Settings → System → About</strong> and look for <strong>System type</strong>.</p>
+        : <section className="launch-steps">
+          <h3>{target.startsWith("linux") ? "Run on Linux" : "Run on macOS"}</h3>
+          <ol>
+            <li>Extract <strong>{file}</strong> and open the extracted folder that contains <code>start.sh</code>.</li>
+            <li>Open Terminal in that folder. {target.startsWith("linux") && <>If your file manager offers <strong>Open in Terminal</strong>, select it here.</>}</li>
+            <li>Type this command and press <strong>Enter</strong>.
+              <pre><code>sh start.sh</code></pre>
+            </li>
+          </ol>
+          {target.startsWith("linux")
+            ? <p>Using WSL? Run the command in your Linux terminal. Use the Windows download to scan Windows browser profiles.</p>
+            : <p>macOS may require a signed and notarized release.</p>}
+        </section>)}
       {file && available && !available.includes(file) && <p>Desktop downloads are unavailable for this selection. You can still use the web scanner.</p>}
       {compact && <a className="text-link" href="#tool"><BookOpen size={16} aria-hidden="true" /> How to run the tool</a>}
     </section>
@@ -80,9 +93,7 @@ export function DesktopInstructions() {
       <div className="tool-grid">
         <DesktopDownload />
         <div className="panel method-list">
-          <section><h2>On Windows</h2><p>Double-click the Extsafe .exe. From PowerShell in Downloads, run <code>.\Extsafe-Windows-x64.exe</code> for Intel or AMD, or <code>.\Extsafe-Windows-arm64.exe</code> for ARM. If you’re unsure, find <strong>System type</strong> in <strong>Settings → System → About</strong>.</p></section>
-          <section><h2>On macOS or Linux</h2><p>Extract <strong>Extsafe-macOS-Linux.zip</strong>, open Terminal in the <strong>Extsafe</strong> folder, and run <code>sh ./start.sh</code>. The script picks the right build and starts the tool. The downloads are development builds. macOS may require a signed and notarized release.</p></section>
-          <section><h2>When the tool starts</h2><p>Extsafe looks for browser profiles and opens a local report. The scan starts when the report opens. Keep the tool window open. If the browser stays closed, open the private address shown in the tool window.</p></section>
+          <section><h2>Open your scan results</h2><p>Keep the tool window open. Extsafe tries to open the report in your browser and starts scanning when the page loads. If your browser stays closed, copy the full private report address from the tool and paste it into your browser.</p></section>
           <section><h2>Which browsers it can scan</h2><p>Extsafe looks for Chrome, Edge, Firefox, Chromium, Brave, Vivaldi, and Opera profiles. The results show the profiles it found. Safari extensions can be checked in the web scanner if you have their package.</p>
             <details className="more-details"><summary>Scan a profile in a custom folder</summary>
               <p>Add <code>--chromium-profile "path to profile"</code> or <code>--firefox-profile "path to profile"</code> to your terminal command. Choose the folder that contains the browser profile, such as the one shown on <code>chrome://version</code> or <code>about:profiles</code>.</p>
